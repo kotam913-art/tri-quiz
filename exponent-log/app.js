@@ -2,7 +2,7 @@
 const fmt=ExpLogFormat.math;
 const $=s=>document.querySelector(s),id=new URLSearchParams(location.search).get('id'),task=EXPLOG_DATA.find(x=>x.id===id);
 if(!task){$('#title').textContent='クイズが見つかりません';$('#start-box').hidden=true;$('.actions').hidden=true;return}
-const key='explog-attempt-v1:'+id;let state={answers:task.questions.map(()=>''),start:0,done:false},clock;
+const key='commercial-explog-attempt-v1:'+id;let state={answers:task.questions.map(()=>''),start:0,done:false},clock;
 try{const v=JSON.parse(localStorage.getItem(key)||'null');if(v&&Array.isArray(v.answers)&&v.answers.length===task.questions.length&&typeof v.start==='number'&&typeof v.done==='boolean')state=v}catch(e){}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}};
 $('#title').textContent=task.title;document.title=task.title+' | 指数・対数';$('#unit').textContent=task.group+' / '+id.slice(-2);$('#subtitle').textContent=task.questions.length+'問 · 5分 · 元PDF '+task.sourcePages.join('・')+'ページ';$('#tip').innerHTML=fmt(task.tip);
@@ -24,7 +24,7 @@ function progress(){$('#progress').textContent=state.answers.filter(x=>String(x)
 function result(){const flags=ExpLogEngine.grade(task,state.answers),score=flags.filter(Boolean).length;
  document.querySelectorAll('.question').forEach((card,i)=>{const q=task.questions[i],box=card.querySelector('.feedback');box.hidden=false;box.innerHTML='<b class="'+(flags[i]?'ok':'ng')+'">'+(flags[i]?'○ 正解':'× 不正解')+'</b><p>正答：'+fmt(q.type==='number'?q.answer:q.options[Number(q.answer)])+'</p><p>'+fmt(q.explanation)+'</p>';card.querySelectorAll('.choice').forEach(b=>{b.classList.toggle('correct',b.dataset.value===q.answer);b.classList.toggle('wrong',b.dataset.value===state.answers[i]&&!flags[i])})});
  $('#result').hidden=false;$('#result').innerHTML='<strong>'+score+' / '+task.questions.length+'</strong><p>'+(score===task.questions.length?'全問正解です！ 下の提出欄で送信状況を確認してください。':'解説を確認して、リセットからもう一度挑戦できます。')+'</p>';
- if(score===task.questions.length){try{localStorage.setItem('explog-practice:'+id,'perfect')}catch(e){}}
+ if(score===task.questions.length){try{localStorage.setItem('commercial-explog-practice:'+id,'perfect')}catch(e){}}
  window.QuizSubmission?.graded(id,score,task.questions.length,state.answers);
 }
 function finish(){if(!state.start||state.done)return;state.done=true;save();clearInterval(clock);lock();result();$('#result').scrollIntoView({behavior:'smooth',block:'center'})}

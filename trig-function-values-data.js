@@ -1,6 +1,6 @@
 (()=>{
   'use strict';
-  const BASE_KEY='tri-quiz:trig-function-values-2026:v7';
+  const BASE_KEY='commercial-quiz:trig-function-values-2026:v7';
   const SESSION_KEY=BASE_KEY+':questions';
   const pool=[
     {code:'p6',theta:'π/6',angle:30,ref:30,hint:'π/6は、正のx軸から反時計回りに30°進んだ位置です。'},

@@ -12,7 +12,7 @@
     if(panel)return;
     panel=document.createElement('section');panel.dataset.quizSubmission='v6';
     panel.style.cssText='margin:16px auto;padding:18px;max-width:1000px;background:#eef5ff;border:2px solid #b6cdf0;border-radius:14px;color:#173b72;font:16px/1.6 system-ui;position:relative;z-index:2';
-    panel.innerHTML=`<strong>満点達成の提出</strong><p>満点のときだけ先生へ送信します。同じ課題の加点は1回です。</p>
+    panel.innerHTML=`<strong>満点達成の提出（商用版）</strong><p>満点のときだけ先生へ送信します。同じ課題の加点は1回です。</p>
       <form style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
         <label>学年 <input name="grade" type="text" inputmode="numeric" required maxlength="2" style="width:60px;font-size:16px"></label>
         <label>組 <input name="group" type="text" inputmode="numeric" required maxlength="2" style="width:60px;font-size:16px"></label>
@@ -26,7 +26,7 @@
       <p style="font-size:13px">自動提出が完了しない場合は「Googleで提出」を使い、Googleの画面で「提出済み」を確認してください。「アクセス権が必要です」と表示された場合は、先生にその画面を見せてください。</p>`;
     (document.querySelector('#submission-slot')||document.body).append(panel);form=panel.querySelector('form');status=panel.querySelector('[role=status]');directLink=panel.querySelector('[data-direct]');postButton=panel.querySelector('[data-post]');loginLink=panel.querySelector('[data-login]');
     if(validEndpoint)loginLink.href=cfg.endpoint;else loginLink.hidden=true;
-    try{const v=JSON.parse(sessionStorage.getItem('quiz-student')||'{}');['grade','group','number'].forEach(k=>form.elements[k].value=v[k]||'')}catch(e){}
+    try{const v=JSON.parse(sessionStorage.getItem('commercial-quiz-student')||'{}');['grade','group','number'].forEach(k=>form.elements[k].value=v[k]||'')}catch(e){}
     status.textContent=validEndpoint?'学年・組・番号・提出コードを入力してください。満点になると送信します。':'自動提出の接続先は未設定です。現在は練習のみです。';
     form.addEventListener('submit',e=>{e.preventDefault();normalizeFields();if(!identity())return;remember();if(latest){retries=0;send()}else status.textContent='登録できました。まだ満点の結果がないため送信していません。満点になったら自動提出します。'});
     form.addEventListener('input',()=>{if(!busy){remember();updateDirect()}});
@@ -36,7 +36,7 @@
     if(validEndpoint){connect();checkSupport()}
   }
   function normalizeFields(){['grade','group','number','code'].forEach(k=>form.elements[k].value=norm(form.elements[k].value))}
-  function remember(){try{sessionStorage.setItem('quiz-student',JSON.stringify(Object.fromEntries(['grade','group','number'].map(k=>[k,norm(form.elements[k].value)]))))}catch(e){}}
+  function remember(){try{sessionStorage.setItem('commercial-quiz-student',JSON.stringify(Object.fromEntries(['grade','group','number'].map(k=>[k,norm(form.elements[k].value)]))))}catch(e){}}
   function identity(){
     const fields=['grade','group','number'],max=[6,30,99];
     for(let i=0;i<3;i++){const v=norm(form.elements[fields[i]].value);if(!/^\d+$/.test(v)||Number(v)<1||Number(v)>max[i]){status.textContent=['学年','組','出席番号'][i]+'を確認してください。';return false}}

@@ -84,7 +84,7 @@ button,input{font:inherit}
 <div class="overlay" id="overlay"><div class="modal"><h2>5分チャレンジ</h2><p>「スタート」を押すと5分タイマーが始まります。角度の線は表示済みです。弧度法は、表示されたπの前にある分数の<strong>分子と分母だけ</strong>入力してください。</p><button class="startbtn" id="start" type="button">スタート</button></div></div>
 
 <script>
-const LIMIT=300, KEY='tri-quiz:angle-circle-2026:v6', TOL=12;
+const LIMIT=300, KEY='commercial-quiz:angle-circle-2026:v6', TOL=12;
 const timerEl=document.getElementById('timer'),progressEl=document.getElementById('progress'),overlay=document.getElementById('overlay'),result=document.getElementById('result'),scorebig=document.getElementById('scorebig'),message=document.getElementById('message'),submitBtn=document.getElementById('submit'),resetBtn=document.getElementById('reset');
 const inputs=[...document.querySelectorAll('.answer')],fracAnswers=[...document.querySelectorAll('.frac-answer')],fracInputs=[...document.querySelectorAll('.frac-num,.frac-den')];
 let activeInput=null,timerId=null,startedAt=0,locked=false,attemptStarted=false;
