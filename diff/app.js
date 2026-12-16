@@ -5,7 +5,7 @@ const key=i=>'school:diff:v1:'+i;
 function done(i){try{return localStorage.getItem(key(i))==='perfect'}catch{return false}}
 const groups=[[1,6,'微分の考え方'],[7,11,'導関数と接線'],[12,18,'増減表と極値'],[19,22,'方程式・不等式への応用']];
 const pad=n=>String(n).padStart(2,'0');
-const info='現在、微分の提出受付は準備中です。満点はこのブラウザに保存されます。';
+const info='満点になると、学年・組・出席番号・提出コードで提出できます。同じ課題の加点は1回です。';
 function list(){
  const n=lessons.filter((_,i)=>done(i+1)).length;
  app.innerHTML='<h1>微分の5分クイズ</h1><p>プリントの順に、1回3問。採点後に途中式を確認できます。</p><section><div class="row"><strong>満点をとった回</strong><b>'+n+' / '+lessons.length+'</b></div><div class="track"><div style="width:'+100*n/lessons.length+'%"></div></div><small>'+info+'</small></section>'+
@@ -60,6 +60,10 @@ function quiz(){
  if(score===3){try{localStorage.setItem(key(id),'perfect')}catch{msg='この端末では満点の記録を保存できません。'}}
  clock.textContent='採点済み';clock.className='';
  result.innerHTML='<section><p><strong>'+(timeout?'時間切れ　':'')+score+' / 3 問正解'+(score===3?'　満点！':'')+'</strong></p>'+msg+'<div class="row"><button type="button">もう一度</button>'+(id<lessons.length?'<a href="?id='+(id+1)+'">次の回へ →</a>':'<a href="./">一覧へ →</a>')+'</div></section>';
+ const answers=qs.map(([,a],i)=>{const raw=data.get('q'+i)||'';return typeof a==='number'&&matches(raw,a)?String(Number(raw.normalize('NFKC').trim().replace(/[−ー－]/g,'-'))):raw});
+ const transmit=()=>window.QuizSubmission.graded('diff-'+pad(id),score,qs.length,answers);
+ if(window.QuizSubmission)transmit();else document.getElementById('submission-slot').textContent='提出受付を読み込めませんでした。再読み込みしてください。';
+ if(score===3)result.insertAdjacentHTML('beforeend','<p><a href="#submission-slot">提出状況を確認する ↓</a></p>');
  result.querySelector('button').onclick=()=>location.reload();result.scrollIntoView();
  }
  function tick(){const t=Math.max(0,Math.ceil((end-Date.now())/1000));clock.textContent=pad(Math.floor(t/60))+':'+pad(t%60);clock.className=t<=30?'warn':'';if(!t)finish(true)}

@@ -12,5 +12,7 @@
 #submission-slot input{display:block;max-width:100%}
 main:has(form){padding-bottom:5px}
 </style>
-<script defer src="data.js?v=2"></script><script defer src="app.js?v=2"></script></head>
+<script defer src="../submission/config.js"></script>
+<script>if(/^(?:[1-9]|1[0-9]|2[0-2])$/.test(new URLSearchParams(location.search).get('id')))document.write('<script defer src="../submission/client.js?v=6"><\/script>')</script>
+<script defer src="data.js?v=2"></script><script defer src="app.js?v=3"></script></head>
 <body><header><div><a id="back" href="../index.html">← 単元一覧</a><b id="clock">数学Ⅱ　微分</b></div></header><main id="app"></main><div id="submission-slot"></div></body></html>
