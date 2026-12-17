@@ -27,6 +27,56 @@ function matches(v,a){
  const s=v.normalize('NFKC').trim().replace(/[−ー－]/g,'-');
  return /^[+-]?\d+(?:\.\d+)?$/.test(s)&&Number(s)===a;
 }
+// Columns alternate between intervals and points. Keep the same positions when grading.
+// A cell can be [prompt, solution]. A dot marks an interval in the x row.
+function variation(lesson,question,solved=false){
+ const gap=value=>['□',value], point=(name,value)=>[name,value];
+ const charts={
+  12:[[ '⋯',point('a','3'),'⋯'],[gap('−'),'0',gap('＋')],[gap('↘'),gap('−5'),gap('↗')]],
+  13:[['⋯',point('a','−2'),'⋯',point('b','2'),'⋯'],[gap('＋'),'0',gap('−'),'0',gap('＋')],[gap('↗'),point('f(a)','17'),gap('↘'),point('f(b)','−15'),gap('↗')]],
+  15:[['⋯',point('a','0'),'⋯',point('b','2'),'⋯'],[gap('＋'),'0',gap('−'),'0',gap('＋')],[gap('↗'),point('f(a)','1'),gap('↘'),gap('−3'),gap('↗')]],
+  16:[['⋯',point('a','−1'),'⋯',point('b','3'),'⋯'],['＋','0','−','0','＋'],['↗',gap('7'),'↘',gap('−25'),'↗']],
+  17:[['⋯',point('a','−2'),'⋯','2','⋯'],[gap('＋'),gap('0'),'−',gap('0'),'＋'],[gap('↗'),point('f(a)','27'),'↘','−5','↗']],
+  18:[['⋯','−2','⋯','0','⋯','2','⋯'],['−','0','＋','0','−','0','＋'],['↘','−13','↗','3','↘','−13','↗']],
+  19:[['−2','⋯','−1','⋯','1','⋯','3'],['＋','＋','0','−','0','＋','＋'],['−2','↗','2','↘','−2','↗','18']],
+  20:[['⋯','−1','⋯','1','⋯'],['＋','0','−','0','＋'],['↗','2','↘','−2','↗']],
+  21:[['⋯','−1','⋯','1','⋯'],['＋','0','−','0','＋'],['↗',gap('3'),'↘',gap('−1'),'↗']],
+  22:[['0','⋯',point('a','2'),'⋯'],['−','−','0','＋'],['16','↘',gap('0'),'↗']]
+ };
+ const separate=[
+  [['⋯','−1','⋯'],['＋','0','−'],[gap('↗'),'f(−1)',gap('↘')]],
+  [['⋯','2','⋯'],['＋','0','＋'],[gap('↗'),'f(2)',gap('↗')]],
+  [['⋯','0','⋯','4','⋯'],['−','0','＋','0','−'],[gap('↘'),'f(0)',gap('↗'),'f(4)',gap('↘')]]
+ ];
+ let rows=lesson===14?separate[question]:charts[lesson];
+ if(!rows)return '';
+ // Don't give away the number of stationary points when it is itself a question.
+ if(!solved&&lesson===18)rows=[['⋯','a','⋯'],[gap(''), '0', gap('')],[gap(''),'f(a)',gap('')]];
+ if(!solved&&lesson===19)rows=[['−2','⋯','3'],['＋','符号と 0 の位置','＋'],[gap(''),'区間内の増減',gap('')]];
+ const hints={
+  12:'a は導関数が 0 になる x の値です。符号から増減を考えよう。',
+  13:'a < b とします。上から順に、導関数が 0 になる x の値、符号、増減を考えよう。',
+  14:'導関数が正なら ↗、負なら ↘。下の段に入る矢印を選ぼう。',
+  15:'a < b とします。増減と極値を手がかりにグラフを選ぼう。',
+  16:'a < b とします。増加から減少に変わる点と、その逆の点に注目しよう。',
+  17:'x = 2 で極小になるとき、f′(2) の値を考えよう。',
+  18:'これは f′(x) = 0 となる点 a の前後だけを表したものです。f′(x) = 0 の解をすべて求め、各区間の符号を調べよう。',
+  19:'両端の間に f′(x) = 0 となる点を書き加え、関数値を比べよう。',
+  20:'水平線 y = 0、y = −2、y = −4 とグラフの交点を考えよう。',
+  21:'左辺を f(x) とし、極値と水平線 y = a の位置を比べよう。',
+  22:'x ≧ 0 の範囲で F′(x) = 0 になる点を a とします。'
+ };
+ const labels=lesson===22?['x','F′(x)','F(x)']:['x','f′(x)','f(x)'];
+ const cell=item=>{
+  const variable=Array.isArray(item),v=variable?item[solved?1:0]:item;
+  const cls=v==='↗'?'rise':v==='↘'?'fall':variable?(solved?'filled':'blank'):'';
+  return '<td class="'+cls+'">'+(v==='□'?'<span aria-label="空欄">□</span>':v)+'</td>';
+ };
+ return '<div class="variation"><table><caption>'+(solved?'完成した増減表':lesson===18?'増減表の一部':'増減表')+'</caption><tbody>'+
+ rows.map((r,i)=>'<tr><th scope="row">'+labels[i]+'</th>'+r.map(cell).join('')+'</tr>').join('')+
+ '</tbody></table>'+(!solved?'<div class="hint">'+hints[lesson]+'</div>':'')+'</div>';
+}
+
 function quiz(){
  const [page,title,context,...qs]=lessons[id-1];
  back.href='./';back.textContent='← 微分の一覧';document.title=title+' | 微分';
@@ -39,10 +89,10 @@ function quiz(){
  }
  function start(){
  const end=Date.now()+300000;
- app.innerHTML=heading+'<div id="result" role="status"></div><section>'+context+'</section><form>'+qs.map(([q,a,why,wrong],i)=>{
+ app.innerHTML=heading+'<div id="result" role="status"></div><section>'+context+'<div id="common-chart">'+variation(id)+'</div></section><form>'+qs.map(([q,a,why,wrong],i)=>{
  const fig=a==='図A';
  const field=wrong?'<div class="choices '+(fig?'figs':'')+'">'+(fig?[a,...wrong]:shuffle([a,...wrong])).map(o=>'<label><input type="radio" name="q'+i+'" value="'+o+'">'+o+(fig?graph(o):'')+'</label>').join('')+'</div>':'<input type="text" autocomplete="off" maxlength="16" name="q'+i+'" aria-label="問'+(i+1)+'の答え" placeholder="数値を入力">';
- return '<article><b class="num">問 '+(i+1)+'</b><p>'+q+'</p>'+field+'</article>';
+ return '<article><b class="num">問 '+(i+1)+'</b><p>'+q+'</p>'+(id===14?variation(id,i):'')+field+'</article>';
  }).join('')+'<div class="row"><span id="progress">0 / 3問 回答</span><button class="primary" type="button" disabled id="grade">採点する</button></div></form>';
  const form=app.querySelector('form'),grade=document.getElementById('grade'),result=document.getElementById('result');
  let graded=false;
@@ -51,6 +101,8 @@ function quiz(){
  function finish(timeout){
  if(graded)return;graded=true;clearInterval(timer);
  const data=new FormData(form);let score=0;
+ document.getElementById('common-chart').innerHTML=variation(id,undefined,true);
+ if(id===14)form.querySelectorAll('.variation').forEach((el,i)=>{el.outerHTML=variation(id,i,true)});
  form.querySelectorAll('article').forEach((el,i)=>{
  const [,a,why]=qs[i],v=data.get('q'+i)||'',ok=matches(v,a);if(ok)score++;
  el.insertAdjacentHTML('beforeend','<div class="note"><b class="'+(ok?'ok':'bad')+'">'+(ok?'○ 正解':v.trim()?'× 不正解':'未回答')+'　答え　'+a+'</b><br>'+why+'</div>');
