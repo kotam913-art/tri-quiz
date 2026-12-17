@@ -11,8 +11,31 @@
 #submission-slot label{padding:0;display:block;background:none;border:none}
 #submission-slot input{display:block;max-width:100%}
 main:has(form){padding-bottom:5px}
+.limit-expression{font:1.2em/1.4 "Cambria Math","Times New Roman",serif;display:inline-flex;align-items:center;gap:.28em;vertical-align:middle;max-width:100%}
+.limit-expression .frac{font-size:1em;margin:.15em 0}
+.lim{display:inline-grid;justify-items:center;line-height:1.08;flex:none;transform:translateY(.32em)}
+.lim sub{font-size:.68em;white-space:nowrap}
+.variation{margin:12px auto 6px;max-width:590px}
+.variation table{border-collapse:collapse;width:100%;text-align:center;font:21px/1.2 "Cambria Math","Times New Roman",serif;color:#132e51}
+.variation caption{text-align:left;font:700 14px/1.6 system-ui,sans-serif;color:#20549b;padding-bottom:5px}
+.variation th,.variation td{border:1px solid #7892ae;padding:8px 2px;white-space:nowrap}
+.variation th{width:16%;background:#e9f2ff;font-weight:400;font-style:italic;border-right:3px double #6886a8}
+.variation td{background:white}
+.variation tr:last-child td{border-top:2px solid #7892ae}
+.variation .blank{background:#f4f8ff;color:#225ca9}
+.variation .filled,.variation .rise{color:#006751;background:#effbf6}
+.variation .fall{color:#9e431c;background:#fff5ef}
+.variation .rise,.variation .fall{font-family:system-ui,sans-serif;font-weight:700}
+.variation .hint{font-size:14px;line-height:1.55;color:#415e80;margin-top:8px}
+@media(max-width:520px){
+ header div,main{padding-left:10px;padding-right:10px}
+ section,article{padding:13px}
+ .variation table{font-size:clamp(16px,4.5vw,20px)}
+ .variation th,.variation td{padding:8px 1px}
+ .limit-expression{font-size:1.1em}
+}
 </style>
 <script defer src="../submission/config.js"></script>
 <script>if(/^(?:[1-9]|1[0-9]|2[0-2])$/.test(new URLSearchParams(location.search).get('id')))document.write('<script defer src="../submission/client.js?v=6"><\/script>')</script>
-<script defer src="data.js?v=2"></script><script defer src="app.js?v=2"></script></head>
+<script defer src="data.js?v=3"></script><script defer src="app.js?v=4"></script></head>
 <body><header><div><a id="back" href="../index.html">← 単元一覧</a><b id="clock">数学Ⅱ　微分</b></div></header><main id="app"></main><div id="submission-slot"></div></body></html>
